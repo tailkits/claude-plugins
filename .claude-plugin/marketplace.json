@@ -1,0 +1,16 @@
+{
+  "name": "tailkits",
+  "description": "Tailkits UI for Claude Code: 400 landing-page sections (Tailkits UI v2) through MCP and the @tailkits shadcn registry.",
+  "owner": {
+    "name": "Tailkits",
+    "url": "https://tailkits.com"
+  },
+  "plugins": [
+    {
+      "name": "tailkits",
+      "source": "./tailkits",
+      "description": "Build landing pages from Tailkits UI sections: pick them through the Tailkits MCP server, install them with the @tailkits shadcn registry or paste the HTML, apply your DESIGN.md or shadcn theme, and check accessibility and motion.",
+      "category": "design"
+    }
+  ]
+}

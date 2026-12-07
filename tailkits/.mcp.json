@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "tailkits": {
+      "type": "http",
+      "url": "https://tailkits.com/mcp/tailkits",
+      "headers": {
+        "Authorization": "Bearer ${TAILKITS_TOKEN}"
+      }
+    }
+  }
+}
