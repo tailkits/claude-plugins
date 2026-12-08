@@ -1,7 +1,7 @@
 {
   "name": "tailkits",
   "displayName": "Tailkits UI",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Build landing pages from Tailkits UI sections: the Tailkits MCP server (the 400 sections of Tailkits UI v2, v1's 237 and the templates'), the @tailkits shadcn registry, the v2 theme or your DESIGN.md and shadcn theme, and accessibility and motion checks.",
   "author": {
     "name": "Tailkits",

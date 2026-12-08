@@ -76,22 +76,25 @@ v2 for one page.
 2. Make sure `TAILKITS_TOKEN` is set: the CLI reads `.env.local`/`.env`. Never write the
    token into `components.json`, never print it, and check `.env.local` is gitignored.
 3. `npx shadcn@latest add @tailkits/hero-2 @tailkits/pricing-3 ...` (one command for all
-   picks). Each v2 block pulls `@tailkits/theme` and `@tailkits/theme-v2`: v2's look,
-   which **replaces the project's light and dark values**. In a project that already has
-   its own theme, say so before the first install, and see step 5 to keep the user's
-   palette.
+   picks). Each v2 block pulls `@tailkits/theme` and `@tailkits/theme-v2-base`: the names
+   a v2 section reads. The project's own colours and fonts stay as they are, so the
+   sections follow the user's theme. v2's own look, as the previews on tailkits.com show
+   it, is step 5.
 4. Files land in `components/tailkits/<name>.tsx`, each `export default function`
    (`Hero2` in `hero-2.tsx`, `V1Hero2` in `v1-hero-2.tsx`). Import them into the page in
-   order. A v2 section with behaviour (tabs, toggles, a carousel, a billing switch) carries
-   it as an inline `<script>` in the component. That script runs when the page's HTML is
-   rendered on the server and loads; React does not run it on a client render or after a
-   client-side navigation. In those cases, port it to state or an effect in the component.
-5. Fonts: v2 is set in Newsreader (headlines) and Inter. Copy `Newsreader-Latin.woff2`,
-   `Newsreader-Italic-Latin.woff2` and `Inter-Latin.woff2` from
-   https://tailkits.com/ui/iframe/assets/v2/fonts/ into `public/fonts/` with
-   `OFL-Newsreader.txt` and `OFL-Inter.txt`, and add the `@font-face` rules from
-   https://tailkits.com/ui/iframe/assets/v2/theme.css to the global CSS. Without them the
-   text uses system fonts.
+   order. A v2 section with behaviour (tabs, toggles, a carousel, a billing switch) is a
+   client component (`"use client"`): it keeps the HTML version's script as a string and
+   runs it from an effect once the section is mounted, so it works on a server-rendered
+   page, after a client-side navigation and in a client-rendered app. When you edit its
+   markup, keep the `ref` on the root element and the effect. Sections without behaviour
+   are server components.
+5. v2's look and its fonts: `npx shadcn@latest add @tailkits/theme-v2`, in a command of
+   its own (`https://tailkits.com/r/theme-v2.json` where the namespace is not set up). It
+   **replaces the project's light and dark values** with v2's and installs v2's two fonts,
+   Newsreader (headlines) and Inter, as the packages `@fontsource-variable/newsreader` and
+   `@fontsource-variable/inter`, imported at the top of the global CSS and served from
+   the project itself. In a project that already has its own theme, ask before adding it;
+   without it the sections keep the project's colours, `--font-sans` and `--font-heading`.
 6. v1 blocks (`@tailkits/v1-*`) pull `@tailkits/theme` only, which derives v1's `--tk-`
    shades from the project's own shadcn colours; `@tailkits/theme-classic` gives v1's
    original palette.
@@ -100,15 +103,19 @@ v2 for one page.
 
 1. v2: save https://tailkits.com/ui/iframe/assets/v2/tailkits-v2.css as `tailkits-v2.css`
    and import it right after Tailwind: `@import "tailwindcss"; @import "./tailkits-v2.css";`.
-   Add the fonts as in step 3.5 (the theme's `@font-face` rules read `/fonts/<file>`).
+   Fonts: copy `Newsreader-Latin.woff2`, `Newsreader-Italic-Latin.woff2` and
+   `Inter-Latin.woff2` from https://tailkits.com/ui/iframe/assets/v2/fonts/ into the
+   site's `/fonts/` folder with `OFL-Newsreader.txt` and `OFL-Inter.txt` (the theme's
+   `@font-face` rules read `/fonts/<file>`). Without them the text uses system fonts.
    v1: `tailkits-theme.css` from https://tailkits.com/r/theme.css instead, and
    https://tailkits.com/r/theme-derive.css after it to follow an existing theme.
 2. Paste the HTML from `get-component`: one root element and, in some v2 sections, a short
    `<script>` after it. Keep the script with its markup (it finds its own section through
    `data-tk-section`), or port it to the framework.
-3. Images: v2 references screenshots as `/ui/v2/shots/<file>`, v1 as `/img/<file>`.
-   Rewrite them to `https://tailkits.com/ui/v2/shots/<file>` and
-   `https://tailkits.com/ui/iframe/assets/img/<file>`, or copy the images in.
+3. Images: the code names its sample pictures at tailkits.com
+   (`https://tailkits.com/ui/v2/shots/<file>`, v1
+   `https://tailkits.com/ui/iframe/assets/img/<file>`), so they show wherever the code is
+   pasted. Replace them with the user's pictures, or copy the files in if they stay.
 4. Convert to the target syntax carefully (`class` to `className` in JSX, `:class` in
    Vue, ...). Do not change classes while converting: v2's arbitrary values
    (`shadow-[inset_0_0_0_1px_var(--border)]`, `@min-[860px]/hero:grid-cols-2`) are
@@ -120,10 +127,11 @@ Order of preference: the user's DESIGN.md, then their existing shadcn theme, the
 Tailkits defaults. Never restyle sections by swapping token classes for palette classes
 or hex values: change the variables.
 
-- **v2's own look** (the default): nothing to do after step 3 or 4.
-- **The user's shadcn theme or DESIGN.md with v2**: load their values after
-  `tailkits-v2.css` (or put them back into the `:root` and `.dark` blocks that
-  `@tailkits/theme-v2` rewrote). v2 reads the shadcn names (`--background`,
+- **v2's own look** (the default): `@tailkits/theme-v2` on the registry path (step 3.5);
+  nothing more on the HTML path, where `tailkits-v2.css` carries it.
+- **The user's shadcn theme or DESIGN.md with v2**: on the registry path leave
+  `@tailkits/theme-v2` out, and the blocks read the project's own values; on the HTML
+  path load the user's values after `tailkits-v2.css`. v2 reads the shadcn names (`--background`,
   `--foreground`, `--card`, `--primary`, `--secondary`, `--muted-foreground`, `--border`,
   `--accent` for the focus outline, `--radius`), plus `--tk-font-heading` and
   `--tk-font-sans` for type and a few `--tk-` names (`--tk-faint`, `--tk-nav-ink`,
